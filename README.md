@@ -159,11 +159,3 @@ W/BigImageDetector: 大图警告: 图片尺寸 (2048x1536) 远大于显示尺寸
 *   **仅限 Debug：** 本插件设计为仅在 `debug` 构建下工作，不会对 `release` 包产生任何影响。
 *   **性能：** 虽然插件本身经过优化，但字节码插桩会略微增加编译时间。
 *   **`cacheWidth`/`cacheHeight`：** 发现大图后，最佳的优化方式通常是使用 `Image` Widget（如 Glide、Coil、`Image.network`）提供的 `cacheWidth`/`cacheHeight` 或类似的缩放参数，让图片库在解码时就将图片缩放到合适的尺寸。
-
-## 💡 未来展望
-
-*   **配置化阈值：** 通过 Gradle Extension，允许用户在 `build.gradle` 中自定义告警阈值。
-*   **可视化报告：** 将检测结果输出到 HTML 或 JSON 报告中，更方便地进行统计和分析。
-*   **IDE 集成：** 开发配套的 Android Studio 插件，直接在 XML 或代码中高亮提示可能的大图问题。
-
-希望这个插件能成为你 Android 性能优化工具箱中的得力助手！
