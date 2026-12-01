@@ -1,4 +1,0 @@
-/Users/dagou/AndroidStudioProjects/BigImageDetector/buildSrc/src/main/kotlin/com/watson/plugin/BigImageDetectorPlugin.kt
-/Users/dagou/AndroidStudioProjects/BigImageDetector/buildSrc/src/main/kotlin/com/watson/plugin/BigImageDetectorMethodAdapter.kt
-/Users/dagou/AndroidStudioProjects/BigImageDetector/buildSrc/src/main/kotlin/com/watson/plugin/BigImageDetectorClassAdapter.kt
-/Users/dagou/AndroidStudioProjects/BigImageDetector/buildSrc/src/main/kotlin/com/watson/plugin/BigImageDetectorClassVisitorFactory.kt

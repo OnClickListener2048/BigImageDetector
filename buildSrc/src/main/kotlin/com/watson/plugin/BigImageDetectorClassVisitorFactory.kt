@@ -4,10 +4,11 @@ package com.watson.plugin
 import com.android.build.api.instrumentation.AsmClassVisitorFactory
 import com.android.build.api.instrumentation.ClassContext
 import com.android.build.api.instrumentation.ClassData
+import com.android.build.api.instrumentation.InstrumentationParameters
 import org.objectweb.asm.ClassVisitor
 
 // 注意：这是一个抽象类
-abstract class BigImageDetectorClassVisitorFactory : AsmClassVisitorFactory<ConfigParameters.None> {
+abstract class BigImageDetectorClassVisitorFactory : AsmClassVisitorFactory<InstrumentationParameters.None> {
 
     override fun createClassVisitor(classContext: ClassContext, nextClassVisitor: ClassVisitor): ClassVisitor {
         return BigImageDetectorClassAdapter(nextClassVisitor)

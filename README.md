@@ -1,4 +1,4 @@
----
+[![Build](https://github.com/OnClickListener2048/BigImageDetector/actions/workflows/build.yml/badge.svg)](https://github.com/OnClickListener2048/BigImageDetector/actions/workflows/build.yml)
 
 # BigImageDetector Plugin
 
@@ -28,134 +28,78 @@
 
 ## 🛠️ 如何使用
 
-这个插件设计为通过 `buildSrc` 目录集成到你的 Android 项目中。
+本仓库就是一个可以直接运行的示例工程：
 
-### 步骤 1: 在项目中创建运行时辅助类
+- `buildSrc/src/main/kotlin/com/watson/plugin/` — Gradle 插件与 ASM 插桩实现
+- `app/src/main/java/com/watson/bigimagedetector/BigImageDetector.kt` — 运行时检测与告警
+- `app/` — 演示 App，启动后会向一个小尺寸 `ImageView` 设置一张大图，触发告警
 
-在你的 Android `app` 模块的源代码中（例如 `app/src/main/java/com/yourpackage/performance/`），创建 `BigImageDetector.kt` 文件。
+### 环境要求
 
-```kotlin
-// app/src/main/java/com/yourpackage/performance/BigImageDetector.kt
-package com.yourpackage.performance
+- JDK 17
+- Android Gradle Plugin 8.10.x（见 `gradle/libs.versions.toml`，`buildSrc` 里的 AGP 依赖需要与项目一致）
+- Gradle 8.11+
+- Kotlin 2.0.x；demo 使用 `compileSdk 35`、`minSdk 28`
 
-import android.graphics.Bitmap
-import android.graphics.drawable.BitmapDrawable
-import android.graphics.drawable.Drawable
-import android.util.Log
-import android.view.View
-import android.widget.ImageView
+### 集成到你的项目
 
-object BigImageDetector {
-    private const val TAG = "BigImageDetector"
-    private const val SIZE_THRESHOLD = 2.0 // 告警阈值
+#### 1. 复制插件代码
 
-    @JvmStatic
-    fun check(view: View?, drawable: Drawable?) {
-        if (view !is ImageView || drawable == null) return
-        if (drawable !is BitmapDrawable) return
-        val bitmap = drawable.bitmap ?: return
-        checkBitmap(view, bitmap)
-    }
+把本仓库的 `buildSrc` 目录复制到你的工程根目录。如果你已经有 `buildSrc`，把 `src/main/kotlin/com/watson/plugin/` 下的四个文件和 `src/main/resources/META-INF/gradle-plugins/com.watson.big-image-detector.properties` 合并进去。
 
-    @JvmStatic
-    fun check(view: View?, bitmap: Bitmap?) {
-        if (view == null || bitmap == null) return
-        checkBitmap(view as ImageView, bitmap)
-    }
-
-    private fun checkBitmap(imageView: ImageView, bitmap: Bitmap) {
-        imageView.post {
-            val viewWidth = imageView.width
-            val viewHeight = imageView.height
-
-            if (viewWidth <= 0 || viewHeight <= 0) return@post
-
-            val bitmapWidth = bitmap.width
-            val bitmapHeight = bitmap.height
-
-            if (bitmapWidth > viewWidth * SIZE_THRESHOLD &&
-                bitmapHeight > viewHeight * SIZE_THRESHOLD
-            ) {
-                val warningMessage = "大图警告: " +
-                        "图片尺寸 ($bitmapWidth x $bitmapHeight) " +
-                        "远大于显示尺寸 ($viewWidth x $viewHeight)"
-                Log.w(TAG, warningMessage)
-            }
-        }
-    }
-}
-```
-
-### 步骤 2: 创建 `buildSrc` 模块和插件代码
-
-在你的项目根目录下，创建 `buildSrc` 目录，并配置以下文件：
-
-**`buildSrc/build.gradle.kts`**
+打开 `buildSrc/build.gradle.kts`，把 AGP 与 ASM 版本改成你项目的版本：
 
 ```kotlin
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
-
-repositories {
-    google()
-    mavenCentral()
-}
-
-plugins {
-    `kotlin-dsl`
-}
-
 dependencies {
-    implementation("com.android.tools.build:gradle:7.0.4") // 替换为你项目的 AGP 版本
-    implementation("org.ow2.asm:asm:9.2")
-    implementation("org.ow2.asm:asm-commons:9.2")
-}
-
-tasks.withType<KotlinCompile> {
-    kotlinOptions.jvmTarget = "1.8"
+    implementation("com.android.tools.build:gradle:8.10.0") // 改成你项目的 AGP 版本
+    implementation("org.ow2.asm:asm:9.7.1")
+    implementation("org.ow2.asm:asm-commons:9.7.1")
 }
 ```
 
-**`buildSrc/src/main/resources/META-INF/gradle-plugins/com.yourcompany.big-image-detector.properties`**
+#### 2. 复制运行时辅助类
 
-```properties
-implementation-class=com.yourcompany.plugin.BigImageDetectorPlugin
-```
+把 `app/src/main/java/com/watson/bigimagedetector/BigImageDetector.kt` 复制到你的 app 模块，例如 `app/src/main/java/com/yourpackage/performance/BigImageDetector.kt`。
 
-**`buildSrc/src/main/kotlin/com/yourcompany/plugin/BigImageDetectorPlugin.kt` (以及其他插件类)**
-
-将之前提供的四个插件 Kotlin 文件 (`BigImageDetectorPlugin.kt`, `BigImageDetectorClassVisitorFactory.kt`, `BigImageDetectorClassAdapter.kt`, `BigImageDetectorMethodAdapter.kt`) 放置到 `buildSrc/src/main/kotlin/com/yourcompany/plugin/` 目录下。
-
-> 确保 `BigImageDetectorPlugin.kt` 包含只在 debug 模式下生效的逻辑。
-
-### 步骤 3: 在 `app` 模块中应用插件
-
-在你的 `app/build.gradle.kts` 文件中，通过插件 ID 应用插件。
+如果你改了包名，需要同步修改 `buildSrc/src/main/kotlin/com/watson/plugin/BigImageDetectorMethodAdapter.kt` 中的 `DETECTOR_CLASS_NAME`：
 
 ```kotlin
-// android/app/build.gradle.kts
+private const val DETECTOR_CLASS_NAME = "com/yourpackage/performance/BigImageDetector"
+```
 
+#### 3. 应用插件
+
+在 app 模块的 `build.gradle(.kts)` 的 `plugins` 块中应用插件：
+
+```kotlin
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
-    // 应用我们自定义的插件
-    id("com.yourcompany.big-image-detector") 
+    id("com.watson.big-image-detector")
 }
-// ...
 ```
 
-### 步骤 4: 同步 Gradle 并运行
+插件内部只对 `debug` variant 注册插桩，`release` 不会生效。
 
-1.  修改 `buildSrc` 后，Android Studio 会提示你同步 Gradle。点击 **Sync Now**。
-2.  以 **Debug** 模式运行你的应用。
-3.  操作应用，加载图片。
-4.  打开 **Logcat**，并使用 `BigImageDetector` 作为 TAG 进行过滤。如果存在大图加载，你将看到类似以下的警告信息：
+#### 4. 构建并查看告警
+
+```bash
+./gradlew :app:installDebug
+```
+
+打开 App，用 `BigImageDetector` 作为 TAG 过滤 Logcat。命中时会看到：
 
 ```
-W/BigImageDetector: 大图警告: 图片尺寸 (2048x1536) 远大于显示尺寸 (400x300)
+W/BigImageDetector: 大图警告: 图片尺寸 (2048x2048) 远大于显示尺寸 (≈550x550)
 ```
+
+### Demo 说明
+
+Demo 在 `MainActivity` 里通过 `AndroidView` 创建一个 200dp 的 `ImageView`，并调用 `setImageBitmap()` 设置一张 2048×2048 的位图，因此启动后应该能在 Logcat 看到告警。
 
 ## ⚙️ 注意事项
 
-*   **仅限 Debug：** 本插件设计为仅在 `debug` 构建下工作，不会对 `release` 包产生任何影响。
-*   **性能：** 虽然插件本身经过优化，但字节码插桩会略微增加编译时间。
-*   **`cacheWidth`/`cacheHeight`：** 发现大图后，最佳的优化方式通常是使用 `Image` Widget（如 Glide、Coil、`Image.network`）提供的 `cacheWidth`/`cacheHeight` 或类似的缩放参数，让图片库在解码时就将图片缩放到合适的尺寸。
+- **仅限 Debug：** 插件只对 `debug` variant 生效，不会影响 `release` 包。
+- **检测范围：** 只拦截 `ImageView.setImageBitmap()` / `setImageDrawable()` 的调用点。如果图片最终通过自定义绘制、Canvas 或 `setImageResource` 显示，不会触发告警。
+- **性能：** 字节码插桩会略微增加编译时间，对运行时影响很小。
+- **优化建议：** 发现大图后，按实际显示尺寸解码/缩放，例如 Glide 的 `override(width, height)`、Coil 的 `size(width, height)`，或 `BitmapFactory.Options.inSampleSize`。

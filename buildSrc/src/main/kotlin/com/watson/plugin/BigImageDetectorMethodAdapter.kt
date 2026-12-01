@@ -9,8 +9,8 @@ class BigImageDetectorMethodAdapter(methodVisitor: MethodVisitor) :
 
     companion object {
         private const val IMAGE_VIEW_CLASS_NAME = "android/widget/ImageView"
-        // 替换为你的 BigImageDetector 实际路径
-        private const val DETECTOR_CLASS_NAME = "com/yourpackage/performance/BigImageDetector"
+        // 改成你的 BigImageDetector 运行时类所在包（demo 为 com.watson.bigimagedetector）
+        private const val DETECTOR_CLASS_NAME = "com/watson/bigimagedetector/BigImageDetector"
     }
 
     override fun visitMethodInsn(
