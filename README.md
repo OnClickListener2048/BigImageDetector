@@ -103,3 +103,7 @@ Demo 在 `MainActivity` 里通过 `AndroidView` 创建一个 200dp 的 `ImageVie
 - **检测范围：** 只拦截 `ImageView.setImageBitmap()` / `setImageDrawable()` 的调用点。如果图片最终通过自定义绘制、Canvas 或 `setImageResource` 显示，不会触发告警。
 - **性能：** 字节码插桩会略微增加编译时间，对运行时影响很小。
 - **优化建议：** 发现大图后，按实际显示尺寸解码/缩放，例如 Glide 的 `override(width, height)`、Coil 的 `size(width, height)`，或 `BitmapFactory.Options.inSampleSize`。
+
+## 📄 License
+
+MIT — see [LICENSE](LICENSE).
