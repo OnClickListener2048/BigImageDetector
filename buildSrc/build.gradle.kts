@@ -1,5 +1,5 @@
 // buildSrc/build.gradle.kts
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 repositories {
     google()
@@ -13,12 +13,13 @@ plugins {
 
 dependencies {
     // gradleApi() 和 kotlin-dsl 插件已经处理了大部分依赖
-    implementation("com.android.tools.build:gradle:7.0.4") // 替换为你项目的 AGP 版本
-    implementation("org.ow2.asm:asm:9.2")
-    implementation("org.ow2.asm:asm-commons:9.2")
+    implementation("com.android.tools.build:gradle:8.10.0") // 与 gradle/libs.versions.toml 保持一致
+    implementation("org.ow2.asm:asm:9.7.1")
+    implementation("org.ow2.asm:asm-commons:9.7.1")
 }
 
-// 可选：确保 JVM 目标版本
-tasks.withType<KotlinCompile> {
-    kotlinOptions.jvmTarget = "1.8"
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
+    }
 }

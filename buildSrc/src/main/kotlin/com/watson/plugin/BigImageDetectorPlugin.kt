@@ -2,6 +2,7 @@
 package com.watson.plugin
 
 import com.android.build.api.instrumentation.FramesComputationMode
+import com.android.build.api.instrumentation.InstrumentationParameters
 import com.android.build.api.instrumentation.InstrumentationScope
 import com.android.build.api.variant.AndroidComponentsExtension
 import org.gradle.api.Plugin
@@ -18,7 +19,7 @@ class BigImageDetectorPlugin : Plugin<Project> {
                 variant.instrumentation.transformClassesWith(
                     BigImageDetectorClassVisitorFactory::class.java,
                     InstrumentationScope.ALL
-                ) { params -> /* no params */ }
+                ) { _: InstrumentationParameters.None -> }
                 // 确保 ASM 能够正确计算方法栈帧
                 variant.instrumentation.setAsmFramesComputationMode(
                     FramesComputationMode.COMPUTE_FRAMES_FOR_INSTRUMENTED_METHODS
